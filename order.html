@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Order – Columbus Bakery Cafe</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="columbus-bakery.css" />
+
+  <style>
+    /* ── Mini-cart dropdown (same as menu.html) ──────── */
+    .nav-cart-wrap { position: relative; }
+
+    .mini-cart-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 14px);
+      right: 0;
+      width: 320px;
+      background: var(--cream);
+      border: 1px solid var(--warm-tan);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 48px rgba(42,20,6,0.18);
+      z-index: 500;
+      overflow: hidden;
+    }
+    .nav-cart-wrap:hover .mini-cart-dropdown,
+    .mini-cart-dropdown:hover { display: block; }
+
+    .mini-cart-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -7px; right: 18px;
+      width: 14px; height: 14px;
+      background: var(--cream);
+      border-left: 1px solid var(--warm-tan);
+      border-top: 1px solid var(--warm-tan);
+      transform: rotate(45deg);
+    }
+
+    .mini-cart-items { max-height: 280px; overflow-y: auto; padding: 16px 16px 0; }
+
+    .mini-cart-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--warm-tan);
+    }
+    .mini-cart-row:last-child { border-bottom: none; }
+
+    .mini-cart-img {
+      width: 52px; height: 52px; flex-shrink: 0;
+      border-radius: 4px; background-size: cover;
+      background-position: center; background-color: var(--warm-tan);
+    }
+
+    .mini-cart-info { display: flex; flex-direction: column; gap: 3px; }
+    .mini-cart-name { font-family: var(--font-display); font-size: 14px; color: var(--espresso); line-height: 1.2; }
+    .mini-cart-meta { font-family: var(--font-ui); font-size: 12px; color: var(--gold); }
+
+    .mini-cart-footer {
+      padding: 14px 16px 16px; background: var(--white); border-top: 1px solid var(--warm-tan);
+    }
+    .mini-cart-subtotal {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-ui); font-size: 13px; color: var(--espresso); margin-bottom: 12px;
+    }
+    .mini-cart-subtotal strong { font-family: var(--font-display); font-size: 16px; color: var(--gold); }
+    .mini-cart-checkout-btn { display: block; width: 100%; text-align: center; cursor: pointer; }
+
+    .mini-cart-empty {
+      padding: 20px 16px; text-align: center;
+      display: flex; flex-direction: column; gap: 10px;
+      font-family: var(--font-ui); font-size: 13px; color: var(--muted);
+    }
+    .mini-cart-shop-link { color: var(--gold); font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    #cart-count {
+      background: var(--gold); color: white;
+      font-size: 10px; font-family: var(--font-ui); font-weight: 700;
+      padding: 2px 6px; border-radius: 50px; margin-left: 4px; display: none;
+    }
+
+    /* ── Empty-cart browse section ───────────────────── */
+    .empty-cart-notice {
+      text-align: center;
+      padding: 60px 0 20px;
+    }
+    .empty-cart-notice h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 44px);
+      color: var(--espresso);
+      margin-bottom: 14px;
+    }
+    .empty-cart-notice p {
+      font-size: 18px;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    /* Reuse filter tabs + product grid from menu */
+    .browse-section {
+      padding: 0 0 100px;
+      background: var(--cream);
+    }
+
+    /* ── Suggestions strip ───────────────────────────── */
+    .suggestions-section {
+      padding: 80px 0;
+      background: var(--warm-tan);
+    }
+    .suggestions-section h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.5vw, 40px);
+      color: var(--espresso);
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 1024px) { .suggestions-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 600px)  { .suggestions-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <span>CALL US <a href="tel:4167894520">416 789-4520</a></span>
+    <div class="topbar-links"><a href="#">LOCATIONS</a></div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="logo">
+        <span class="logo-text">Columbus<br><em>Bakery Cafe</em></span>
+      </div>
+      <nav class="nav-links">
+        <a href="home.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="order.html">Order</a>
+
+        <!-- Cart icon with mini-cart dropdown -->
+        <div class="nav-cart-wrap nav-icon">
+          <a href="order.html" style="display:flex;align-items:center;position:relative;">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span id="cart-count">0</span>
+          </a>
+          <div class="mini-cart-dropdown" id="mini-cart-dropdown"></div>
+        </div>
+
+        <a href="#" class="nav-icon"><i class="fa-solid fa-user"></i></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════
+       FILLED CART VIEW  (shown when cart has items)
+  ══════════════════════════════════════════════ -->
+  <div id="cart-view">
+    <main class="order-wrapper container">
+      <h1 class="order-title">Your Order</h1>
+      <section class="order-flex">
+        <div class="main-cart-area" id="order-cart-items">
+          <!-- JS injects items here -->
+        </div>
+        <aside class="cart-summary-sticky">
+          <h3>Order summary</h3>
+          <div class="summary-row">
+            <span>Items</span>
+            <span id="summary-item-count">0</span>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Estimated tax (13% HST)</span>
+            <span id="summary-tax">$0.00</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="summary-total">$0.00</span>
+          </div>
+          <a href="checkout.html" class="btn-dark-sm" style="margin-top:20px;width:100%;display:block;text-align:center;">Proceed to checkout</a>
+          <a href="menu.html"
+             style="display:block;text-align:center;margin-top:14px;font-family:var(--font-ui);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">
+            ← Continue shopping
+          </a>
+        </aside>
+      </section>
+    </main>
+
+    <!-- SUGGESTIONS (shown below filled cart) -->
+    <section class="suggestions-section" id="suggestions-section">
+      <div class="container">
+        <h2>You might also like</h2>
+        <div class="suggestions-grid" id="suggestions-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       EMPTY CART VIEW  (shown when cart is empty)
+  ══════════════════════════════════════════════ -->
+  <div id="empty-view" style="display:none;">
+    <div class="browse-section">
+      <div class="container">
+        <div class="empty-cart-notice">
+          <h2>Your cart is empty</h2>
+          <p>Start adding some Colombian favourites below!</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="bites">Quick Bites</button>
+          <button class="filter-tab" data-filter="cassava">Cassava and Cheese Puff</button>
+          <button class="filter-tab" data-filter="baked">Colombian Baked</button>
+          <button class="filter-tab" data-filter="sweet-buns">Sweet Egg Buns</button>
+          <button class="filter-tab" data-filter="pastries">Pastries</button>
+          <button class="filter-tab" data-filter="cakes">Cakes and Delights</button>
+          <button class="filter-tab" data-filter="drinks">Drinks</button>
+        </div>
+
+        <!-- Full product grid (same as menu.html) -->
+        <div class="products-grid" id="browse-grid">
+
+          <div class="product-card" data-category="bites" data-id="empanada-carne" data-name="Empanada de carne" data-price="2.25" data-img="images/empanada_carne.jpg">
+            <span class="product-badge">Popular</span>
+            <div class="product-img-wrap"><img src="images/empanada_carne.jpg" alt="Empanada de carne"></div>
+            <div class="product-info"><h4>Empanada de carne</h4><p>Tender beef pastry pockets filled with flavour.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="carnitas-arepa" data-name="Carnitas and Arepa" data-price="10.00" data-img="images/carnitas_arepa.jpeg">
+            <div class="product-img-wrap"><img src="images/carnitas_arepa.jpeg" alt="Carnitas and Arepa"></div>
+            <div class="product-info"><h4>Carnitas and Arepa</h4><p>Pork bites with corn patty.</p>
+              <div class="product-footer"><span class="product-price">$10.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="chicharron-arepa" data-name="Chicharron and Arepa" data-price="8.99" data-img="images/chicharron_arepa.avif">
+            <span class="product-badge">Popular</span>
+            <div class="product-img-wrap"><img src="images/chicharron_arepa.avif" alt="Chicharron and Arepa"></div>
+            <div class="product-info"><h4>Chicharron and Arepa</h4><p>Pork belly with corn patty.</p>
+              <div class="product-footer"><span class="product-price">$8.99</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="arepa-chocolo" data-name="Arepa de Choclo con Queso" data-price="5.00" data-img="images/arepa_chocolo.jpg">
+            <div class="product-img-wrap"><img src="images/arepa_chocolo.jpg" alt="Arepa de Choclo con Queso"></div>
+            <div class="product-info"><h4>Arepa de Choclo con Queso</h4><p>Sweet baby corn with cheese.</p>
+              <div class="product-footer"><span class="product-price">$5.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="papa-rellena" data-name="Papa Rellena" data-price="4.50" data-img="images/papa_rellena.png">
+            <span class="product-badge">Favourite</span>
+            <div class="product-img-wrap"><img src="images/papa_rellena.png" alt="Papa Rellena"></div>
+            <div class="product-info"><h4>Papa Rellena</h4><p>Beef, rice, and potato balls.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="bandeja-paisa" data-name="Bandeja Paisa" data-price="20.00" data-img="images/bandeja_paisa.jpg">
+            <span class="product-badge">Favourite</span>
+            <div class="product-img-wrap"><img src="images/bandeja_paisa.jpg" alt="Bandeja Paisa"></div>
+            <div class="product-info"><h4>Bandeja Paisa</h4><p>Beef, chorizo, and chicharrón.</p>
+              <div class="product-footer"><span class="product-price">$20.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="pastel-pollo" data-name="Pastel de Pollo" data-price="4.50" data-img="images/pastel_de_pollo.jpg">
+            <div class="product-img-wrap"><img src="images/pastel_de_pollo.jpg" alt="Pastel de Pollo"></div>
+            <div class="product-info"><h4>Pastel de Pollo</h4><p>Chicken corn patties.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="chorizo-arepa" data-name="Chorizo and arepa" data-price="6.00" data-img="images/chorizo_arepa.jpg">
+            <div class="product-img-wrap"><img src="images/chorizo_arepa.jpg" alt="Chorizo and Arepa"></div>
+            <div class="product-info"><h4>Chorizo and arepa</h4><p>Pork sausage with corn patty.</p>
+              <div class="product-footer"><span class="product-price">$6.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="calentado" data-name="Calentado" data-price="11.00" data-img="images/calentado.jpg">
+            <div class="product-img-wrap"><img src="images/calentado.jpg" alt="Calentado"></div>
+            <div class="product-info"><h4>Calentado</h4><p>Egg, pork bites, rice, and beans.</p>
+              <div class="product-footer"><span class="product-price">$11.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="picada-colombiana" data-name="Picada Colombiana" data-price="40.00" data-img="images/picada_colombiana.jpg">
+            <div class="product-img-wrap"><img src="images/picada_colombiana.jpg" alt="Picada Colombiana"></div>
+            <div class="product-info"><h4>Picada Colombiana</h4><p>Mixed pork, sausage, blood pudding, and more.</p>
+              <div class="product-footer"><span class="product-price">$40.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="patacon-carne" data-name="Patacon con Carne" data-price="6.75" data-img="images/patacon_con_carne.jpg">
+            <span class="product-badge">Popular</span>
+            <div class="product-img-wrap"><img src="images/patacon_con_carne.jpg" alt="Patacon con Carne"></div>
+            <div class="product-info"><h4>Patacon con Carne</h4><p>Shredded beef on a plantain.</p>
+              <div class="product-footer"><span class="product-price">$6.75</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="arepa-huevo" data-name="Arepa Huevo" data-price="4.50" data-img="images/arepa_huevo.jpg">
+            <span class="product-badge">Signature</span>
+            <div class="product-img-wrap"><img src="images/arepa_huevo.jpg" alt="Arepa Huevo"></div>
+            <div class="product-info"><h4>Arepa Huevo</h4><p>Fried cornmeal with egg.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="carimanolas-queso" data-name="Carimanolas de Queso" data-price="4.50" data-img="images/carimanola_con_queso.jpg">
+            <div class="product-img-wrap"><img src="images/carimanola_con_queso.jpg" alt="Carimanolas de Queso"></div>
+            <div class="product-info"><h4>Carimanolas de Queso</h4><p>Cheese and cassava rolls.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="bites" data-id="empanada-queso" data-name="Empanada de Queso" data-price="2.25" data-img="images/empanada_de_queso.jpg">
+            <div class="product-img-wrap"><img src="images/empanada_de_queso.jpg" alt="Empanada de Queso"></div>
+            <div class="product-info"><h4>Empanada de Queso</h4><p>Melted cheese wrapped in a crispy pastry.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- CASSAVA -->
+          <div class="product-card" data-category="cassava" data-id="pandebono" data-name="Pandebono" data-price="2.00" data-img="images/pandebono.jpg">
+            <div class="product-img-wrap"><img src="images/pandebono.jpg" alt="Pandebono"></div>
+            <div class="product-info"><h4>Pandebono</h4><p>Baked cheese and cornstarch rolls.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cassava" data-id="bunuelos" data-name="Bunuelos" data-price="2.00" data-img="images/bunuelos.jpg">
+            <div class="product-img-wrap"><img src="images/bunuelos.jpg" alt="Bunuelos"></div>
+            <div class="product-info"><h4>Bunuelos</h4><p>Fried cheese and cornstarch balls.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cassava" data-id="empanada-cambray" data-name="Empanada de Cambray" data-price="2.25" data-img="images/empanada_de_cambray.jpg">
+            <div class="product-img-wrap"><img src="images/empanada_de_cambray.jpg" alt="Empanada de Cambray"></div>
+            <div class="product-info"><h4>Empanada de Cambray</h4><p>Baked cheese filled with guava and cream cheese.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- BAKED -->
+          <div class="product-card" data-category="baked" data-id="pan-queso" data-name="Pan con queso" data-price="4.50" data-img="images/pan_con_queso.jpeg">
+            <div class="product-img-wrap"><img src="images/pan_con_queso.jpeg" alt="Pan con queso"></div>
+            <div class="product-info"><h4>Pan con queso</h4><p>Cheese egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="baked" data-id="pan-mantequilla" data-name="Pan Mantequilla" data-price="4.50" data-img="images/pan_de_mantequilla.jpg">
+            <div class="product-img-wrap"><img src="images/pan_de_mantequilla.jpg" alt="Pan Mantequilla"></div>
+            <div class="product-info"><h4>Pan Mantequilla</h4><p>Butter egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="baked" data-id="pan-arequipe" data-name="Pan Arequipe" data-price="4.50" data-img="images/pan_arequipe.jpg">
+            <div class="product-img-wrap"><img src="images/pan_arequipe.jpg" alt="Pan Arequipe"></div>
+            <div class="product-info"><h4>Pan Arequipe</h4><p>Dulce de leche egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="baked" data-id="pan-alinado" data-name="Pan Alinad" data-price="4.50" data-img="images/pan_alinado.jpg">
+            <div class="product-img-wrap"><img src="images/pan_alinado.jpg" alt="Pan Alinad"></div>
+            <div class="product-info"><h4>Pan Alinad</h4><p>Plain egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="baked" data-id="pan-camaron" data-name="Pan Camaron" data-price="4.50" data-img="images/pan_camaron.jpg">
+            <div class="product-img-wrap"><img src="images/pan_camaron.jpg" alt="Pan Camaron"></div>
+            <div class="product-info"><h4>Pan Camaron</h4><p>Spanish cheese egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="baked" data-id="pan-mariquita" data-name="Pan Mariquita" data-price="4.50" data-img="images/pan_mariquita.jpg">
+            <div class="product-img-wrap"><img src="images/pan_mariquita.jpg" alt="Pan Mariquita"></div>
+            <div class="product-info"><h4>Pan Mariquita</h4><p>Extra butter egg bread.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- SWEET BUNS -->
+          <div class="product-card" data-category="sweet-buns" data-id="mojicones" data-name="Mojicones" data-price="2.25" data-img="images/mojicones.jpg">
+            <div class="product-img-wrap"><img src="images/mojicones.jpg" alt="Mojicones"></div>
+            <div class="product-info"><h4>Mojicones</h4><p>Egg bread dulce de leche.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="sweet-buns" data-id="conchas" data-name="Conchas" data-price="2.50" data-img="images/conchas.jpg">
+            <div class="product-img-wrap"><img src="images/conchas.jpg" alt="Conchas"></div>
+            <div class="product-info"><h4>Conchas</h4><p>Sweet, soft buns with a delicate egg flavour.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="sweet-buns" data-id="churro" data-name="Churro" data-price="2.25" data-img="images/churro.jpg">
+            <div class="product-img-wrap"><img src="images/churro.jpg" alt="Churro"></div>
+            <div class="product-info"><h4>Churro</h4><p>Fried donut and dulce de leche.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="sweet-buns" data-id="roscones" data-name="Roscones" data-price="2.25" data-img="images/roscones.jpg">
+            <div class="product-img-wrap"><img src="images/roscones.jpg" alt="Roscones"></div>
+            <div class="product-info"><h4>Roscones</h4><p>Egg bread guava.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="sweet-buns" data-id="pan-coco" data-name="Pan Coco" data-price="1.25" data-img="images/pan_coco.jpg">
+            <div class="product-img-wrap"><img src="images/pan_coco.jpg" alt="Pan Coco"></div>
+            <div class="product-info"><h4>Pan Coco</h4><p>Egg bread coco.</p>
+              <div class="product-footer"><span class="product-price">$1.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- PASTRIES -->
+          <div class="product-card" data-category="pastries" data-id="guayaba-queso" data-name="Guayaba Y Queso" data-price="2.25" data-img="images/guayaba_queso.jpg">
+            <div class="product-img-wrap"><img src="images/guayaba_queso.jpg" alt="Guayaba y Queso"></div>
+            <div class="product-info"><h4>Guayaba Y Queso</h4><p>Guava and cheese.</p>
+              <div class="product-footer"><span class="product-price">$2.25</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="pastel-gloria" data-name="Pastel Gloria" data-price="2.00" data-img="images/pastel_gloria.jpg">
+            <div class="product-img-wrap"><img src="images/pastel_gloria.jpg" alt="Pastel Gloria"></div>
+            <div class="product-info"><h4>Pastel Gloria</h4><p>Dulce de leche.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="orejas" data-name="Orejas" data-price="1.75" data-img="images/orejas.jpg">
+            <div class="product-img-wrap"><img src="images/orejas.jpg" alt="Orejas"></div>
+            <div class="product-info"><h4>Orejas</h4><p>Sugar palms.</p>
+              <div class="product-footer"><span class="product-price">$1.75</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="pastel-pina" data-name="Pastel de Pina" data-price="2.00" data-img="images/pastel_de_pina.jpg">
+            <div class="product-img-wrap"><img src="images/pastel_de_pina.jpg" alt="Pastel de Pina"></div>
+            <div class="product-info"><h4>Pastel de Pina</h4><p>Pineapple turnover.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="guayaba-coco" data-name="Guayaba Y Coco" data-price="2.00" data-img="images/guayaba_coco.jpeg">
+            <div class="product-img-wrap"><img src="images/guayaba_coco.jpeg" alt="Guayaba Y Coco"></div>
+            <div class="product-info"><h4>Guayaba Y Coco</h4><p>Guava and coco.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="chicharron-guayaba" data-name="Chicharron de Guayaba" data-price="2.00" data-img="images/chicharron_de_guayaba.jpg">
+            <div class="product-img-wrap"><img src="images/chicharron_de_guayaba.jpg" alt="Chicharron de Guayaba"></div>
+            <div class="product-info"><h4>Chicharron de Guayaba</h4><p>Guava.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="pastel-manzana" data-name="Pastel de Manzana" data-price="2.00" data-img="images/pastel_manzana.png">
+            <div class="product-img-wrap"><img src="images/pastel_manzana.png" alt="Pastel de Manzana"></div>
+            <div class="product-info"><h4>Pastel de Manzana</h4><p>Apple turnover.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="pastries" data-id="brevas-arequipe" data-name="Brevas Y Arequipe" data-price="2.00" data-img="images/brevas_arequipe.jpg">
+            <div class="product-img-wrap"><img src="images/brevas_arequipe.jpg" alt="Brevas Y Arequipe"></div>
+            <div class="product-info"><h4>Brevas Y Arequipe</h4><p>Dulce de leche and figs.</p>
+              <div class="product-footer"><span class="product-price">$2.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- CAKES -->
+          <div class="product-card" data-category="cakes" data-id="milhojas" data-name="Milhojas" data-price="3.00" data-img="images/milhojas.jpg">
+            <div class="product-img-wrap"><img src="images/milhojas.jpg" alt="Milhojas"></div>
+            <div class="product-info"><h4>Milhojas</h4><p>Dulce de leche and custard.</p>
+              <div class="product-footer"><span class="product-price">$3.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="whole-flan" data-name="Whole Flan" data-price="11.00" data-img="images/whole_flan.jpg">
+            <div class="product-img-wrap"><img src="images/whole_flan.jpg" alt="Whole Flan"></div>
+            <div class="product-info"><h4>Whole Flan</h4><p>Caramel flan.</p>
+              <div class="product-footer"><span class="product-price">$11.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="flan-slice" data-name="Flan Slice" data-price="4.50" data-img="images/flan_slice.jpeg">
+            <div class="product-img-wrap"><img src="images/flan_slice.jpeg" alt="Flan Slice"></div>
+            <div class="product-info"><h4>Flan Slice</h4><p>Caramel flan.</p>
+              <div class="product-footer"><span class="product-price">$4.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="arroz-leche" data-name="Arroz con Leche" data-price="3.50" data-img="images/arroz_con_leche.jpeg">
+            <div class="product-img-wrap"><img src="images/arroz_con_leche.jpeg" alt="Arroz con Leche"></div>
+            <div class="product-info"><h4>Arroz con Leche</h4><p>Rice pudding.</p>
+              <div class="product-footer"><span class="product-price">$3.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="suspiros" data-name="Suspiros" data-price="2.50" data-img="images/suspiros.jpg">
+            <div class="product-img-wrap"><img src="images/suspiros.jpg" alt="Suspiros"></div>
+            <div class="product-info"><h4>Suspiros</h4><p>Five packs. Merengue vanilla.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="tornado" data-name="Tornado" data-price="2.50" data-img="images/tornado.jpg">
+            <div class="product-img-wrap"><img src="images/tornado.jpg" alt="Tornado"></div>
+            <div class="product-info"><h4>Tornado</h4><p>Dulce de leche cannoli.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="mantecada" data-name="Mantecada" data-price="2.50" data-img="images/mantecada.jpg">
+            <div class="product-img-wrap"><img src="images/mantecada.jpg" alt="Mantecada"></div>
+            <div class="product-info"><h4>Mantecada</h4><p>Butter cake corn.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="tostadas" data-name="Tostadas" data-price="2.50" data-img="images/tostadas.jpg">
+            <div class="product-img-wrap"><img src="images/tostadas.jpg" alt="Tostadas"></div>
+            <div class="product-info"><h4>Tostadas</h4><p>Six packs. Toast biscuit.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="cakes" data-id="lenguas" data-name="Lenguas" data-price="2.50" data-img="images/lenguas.jpg">
+            <div class="product-img-wrap"><img src="images/lenguas.jpg" alt="Lenguas"></div>
+            <div class="product-info"><h4>Lenguas</h4><p>Five packs. Sugar biscuit vanilla.</p>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <!-- DRINKS -->
+          <div class="product-card" data-category="drinks" data-id="colombiana-2l" data-name="Colombiana Postobon" data-price="6.00" data-img="images/colombiana.jpg">
+            <div class="product-img-wrap"><img src="images/colombiana.jpg" alt="Colombiana Postobon 2 Litros"></div>
+            <div class="product-info"><h4>Colombiana Postobon</h4><p>2 L.</p>
+              <div class="product-footer"><span class="product-price">$6.00</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="drinks" data-id="manzana" data-name="Manzana Postobon" data-price="3.50" data-img="images/manzana.jpg">
+            <div class="product-img-wrap"><img src="images/manzana.jpg" alt="Manzana Postobon"></div>
+            <div class="product-info"><h4>Manzana Postobon</h4><p>500 mL.</p>
+              <div class="product-footer"><span class="product-price">$3.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="drinks" data-id="maltin" data-name="Maltin" data-price="3.50" data-img="images/maltin.jpg">
+            <div class="product-img-wrap"><img src="images/maltin.jpg" alt="Maltin"></div>
+            <div class="product-info"><h4>Maltin</h4><p>500 mL.</p>
+              <div class="product-footer"><span class="product-price">$3.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+          <div class="product-card" data-category="drinks" data-id="coca-cola" data-name="Coca Cola" data-price="2.50" data-img="images/coca_cola.jpg">
+            <div class="product-img-wrap"><img src="images/coca_cola.jpg" alt="Coca Cola"></div>
+            <div class="product-info"><h4>Coca Cola</h4>
+              <div class="product-footer"><span class="product-price">$2.50</span><button class="product-add open-qty-modal" title="Add to cart">+</button></div>
+            </div>
+          </div>
+
+        </div><!-- /products-grid -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner container">
+      <div class="footer-brand">
+        <span class="footer-logo">Columbus<br><em>Bakery Cafe</em></span>
+        <p>Just like a perfectly baked pastry, we created Columbus Bakery with special love – and it shows.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Useful Links</h5>
+        <ul>
+          <li><a href="#">Loyalty Card</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+        <p class="footer-phone">CALL US <a href="tel:4167894520">416 789-4520</a></p>
+      </div>
+      <div class="footer-col">
+        <h5>Recent Posts</h5>
+        <ul class="footer-posts">
+          <li><strong>Welcome to Columbus Bakeries world!</strong><span>September 27, 2025</span></li>
+          <li><strong>Baking Happy.</strong><span>March 18, 2025</span></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Follow Us</h5>
+        <div class="footer-social">
+          <a href="#">Facebook</a>
+          <a href="#">Instagram</a>
+          <a href="#">Twitter</a>
+          <a href="#">Pinterest</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>©️ 2025 - Columbus Bakery Cafe. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- QUANTITY MODAL -->
+  <div class="modal-overlay" id="qty-modal">
+    <div class="modal-content">
+      <div id="qty-product-thumb"
+           style="width:80px;height:80px;border-radius:4px;margin:0 auto 12px;background-size:cover;background-position:center;"></div>
+      <h3 id="qty-product-name">Item name</h3>
+      <p id="qty-product-price">Price</p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0;">
+        <button type="button" id="qty-decrease"
+                style="width:36px;height:36px;border-radius:50%;border:1px solid var(--espresso);background:transparent;font-size:20px;cursor:pointer;">−</button>
+        <span id="qty-value" style="min-width:32px;text-align:center;font-family:var(--font-ui);font-size:18px;">1</span>
+        <button type="button" id="qty-increase"
+                style="width:36px;height:36px;border-radius:50%;border:1px solid var(--espresso);background:transparent;font-size:20px;cursor:pointer;">+</button>
+      </div>
+      <button class="btn-dark-sm" id="qty-add-to-cart">Add to cart</button>
+      <div style="margin-top:18px;">
+        <button class="btn-select-store" type="button" id="qty-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast-message">Added to cart</div>
+
+  <!-- SCRIPTS -->
+  <script src="cart.js"></script>
+  <script>
+    const TAX_RATE = 0.13; // Ontario HST
+
+    // All product data for suggestions
+    const ALL_PRODUCTS = [
+      { id:'empanada-carne',    name:'Empanada de carne',        price:2.25,  img:'images/empanada_carne.jpg' },
+      { id:'carnitas-arepa',    name:'Carnitas and Arepa',       price:10.00, img:'images/carnitas_arepa.jpeg' },
+      { id:'chicharron-arepa',  name:'Chicharron and Arepa',     price:8.99,  img:'images/chicharron_arepa.avif' },
+      { id:'arepa-chocolo',     name:'Arepa de Choclo con Queso',price:5.00,  img:'images/arepa_chocolo.jpg' },
+      { id:'papa-rellena',      name:'Papa Rellena',             price:4.50,  img:'images/papa_rellena.png' },
+      { id:'bandeja-paisa',     name:'Bandeja Paisa',            price:20.00, img:'images/bandeja_paisa.jpg' },
+      { id:'patacon-carne',     name:'Patacon con Carne',        price:6.75,  img:'images/patacon_con_carne.jpg' },
+      { id:'arepa-huevo',       name:'Arepa Huevo',              price:4.50,  img:'images/arepa_huevo.jpg' },
+      { id:'pandebono',         name:'Pandebono',                price:2.00,  img:'images/pandebono.jpg' },
+      { id:'bunuelos',          name:'Bunuelos',                 price:2.00,  img:'images/bunuelos.jpg' },
+      { id:'guayaba-queso',     name:'Guayaba Y Queso',          price:2.25,  img:'images/guayaba_queso.jpg' },
+      { id:'milhojas',          name:'Milhojas',                 price:3.00,  img:'images/milhojas.jpg' },
+      { id:'whole-flan',        name:'Whole Flan',               price:11.00, img:'images/whole_flan.jpg' },
+      { id:'arroz-leche',       name:'Arroz con Leche',          price:3.50,  img:'images/arroz_con_leche.jpeg' },
+      { id:'churro',            name:'Churro',                   price:2.25,  img:'images/churro.jpg' },
+      { id:'colombiana-2l',     name:'Colombiana Postobon',      price:6.00,  img:'images/colombiana.jpg' },
+    ];
+
+    /* ── Render cart view ─────────────────────────── */
+    function renderOrderPage() {
+      const cart = getCart();
+      const cartView  = document.getElementById('cart-view');
+      const emptyView = document.getElementById('empty-view');
+
+      if (cart.length === 0) {
+        cartView.style.display  = 'none';
+        emptyView.style.display = 'block';
+        initFilters();
+        initQtyModal();
+        return;
+      }
+
+      cartView.style.display  = 'block';
+      emptyView.style.display = 'none';
+
+      const container = document.getElementById('order-cart-items');
+      container.innerHTML = '';
+
+      let subtotal = 0, totalQty = 0;
+
+      cart.forEach(item => {
+        const line = item.price * item.qty;
+        subtotal  += line;
+        totalQty  += item.qty;
+
+        const row = document.createElement('article');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <div class="item-img-box">
+            <img src="${item.img}" alt="${item.name}">
+          </div>
+          <div class="item-main-details">
+            <div class="item-name">${item.name}</div>
+            <div style="font-family:var(--font-ui);font-size:13px;color:var(--muted);margin-bottom:4px;">
+              ${formatMoney(item.price)} each
+            </div>
+            <div class="qty-delete-bar">
+              <div class="amazon-qty">
+                <button class="order-qty-dec" data-id="${item.id}">−</button>
+                <span class="qty-number">${item.qty}</span>
+                <button class="order-qty-inc" data-id="${item.id}">+</button>
+              </div>
+              <button class="delete-btn" data-id="${item.id}">Remove</button>
+            </div>
+          </div>
+          <div class="item-final-price">${formatMoney(line)}</div>
+        `;
+        container.appendChild(row);
+      });
+
+      const tax   = subtotal * TAX_RATE;
+      const total = subtotal + tax;
+
+      document.getElementById('summary-item-count').textContent = totalQty;
+      document.getElementById('summary-subtotal').textContent   = formatMoney(subtotal);
+      document.getElementById('summary-tax').textContent        = formatMoney(tax);
+      document.getElementById('summary-total').textContent      = formatMoney(total);
+
+      // Qty / remove handlers
+      container.querySelectorAll('.order-qty-dec').forEach(btn => {
+        btn.addEventListener('click', () => {
+          changeCartQty(btn.dataset.id, -1);
+          afterCartChange();
+        });
+      });
+      container.querySelectorAll('.order-qty-inc').forEach(btn => {
+        btn.addEventListener('click', () => {
+          changeCartQty(btn.dataset.id, 1);
+          afterCartChange();
+        });
+      });
+      container.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeFromCart(btn.dataset.id);
+          afterCartChange();
+          showToast('Item removed');
+        });
+      });
+
+      buildSuggestions();
+    }
+
+    function afterCartChange() {
+      renderOrderPage();
+      updateCartBadges();
+      buildMiniCart();
+    }
+
+    /* ── Suggestions strip ────────────────────────── */
+    function buildSuggestions() {
+      const cartIds = getCart().map(i => i.id);
+      const pool = ALL_PRODUCTS.filter(p => !cartIds.includes(p.id));
+      // shuffle and take 4
+      const picks = pool.sort(() => 0.5 - Math.random()).slice(0, 4);
+
+      const grid = document.getElementById('suggestions-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      picks.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.dataset.id    = p.id;
+        card.dataset.name  = p.name;
+        card.dataset.price = p.price;
+        card.dataset.img   = p.img;
+        card.innerHTML = `
+          <div class="product-img-wrap">
+            <img src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="product-info">
+            <h4>${p.name}</h4>
+            <div class="product-footer">
+              <span class="product-price">${formatMoney(p.price)}</span>
+              <button class="product-add open-qty-modal" title="Add to cart">+</button>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      // Bind modal openers on the new cards
+      grid.querySelectorAll('.open-qty-modal').forEach(btn => bindQtyModal(btn));
+    }
+
+    /* ── Filter tabs (empty view) ─────────────────── */
+    function initFilters() {
+      document.querySelectorAll('#empty-view .filter-tab').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('#empty-view .filter-tab').forEach(b => b.classList.remove('active'));
+          button.classList.add('active');
+          const filter = button.dataset.filter;
+          document.querySelectorAll('#browse-grid .product-card').forEach(card => {
+            card.style.display = (filter === 'all' || filter === card.dataset.category) ? 'block' : 'none';
+          });
+        });
+      });
+    }
+
+    /* ── Quantity modal ───────────────────────────── */
+    const qtyModal   = document.getElementById('qty-modal');
+    const qtyNameEl  = document.getElementById('qty-product-name');
+    const qtyPriceEl = document.getElementById('qty-product-price');
+    const qtyThumbEl = document.getElementById('qty-product-thumb');
+    const qtyValueEl = document.getElementById('qty-value');
+    let currentProduct = null;
+
+    function bindQtyModal(btn) {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.product-card');
+        currentProduct = {
+          id:    card.dataset.id,
+          name:  card.dataset.name,
+          price: parseFloat(card.dataset.price),
+          img:   card.dataset.img
+        };
+        qtyNameEl.textContent  = currentProduct.name;
+        qtyPriceEl.textContent = formatMoney(currentProduct.price);
+        qtyThumbEl.style.backgroundImage = `url('${currentProduct.img}')`;
+        qtyValueEl.textContent = '1';
+        qtyModal.style.display = 'flex';
+      });
+    }
+
+    function initQtyModal() {
+      document.querySelectorAll('#empty-view .open-qty-modal').forEach(bindQtyModal);
+    }
+
+    document.getElementById('qty-decrease').addEventListener('click', () => {
+      let v = parseInt(qtyValueEl.textContent, 10);
+      if (v > 1) qtyValueEl.textContent = String(v - 1);
+    });
+    document.getElementById('qty-increase').addEventListener('click', () => {
+      qtyValueEl.textContent = String(parseInt(qtyValueEl.textContent, 10) + 1);
+    });
+    document.getElementById('qty-close').addEventListener('click', () => {
+      qtyModal.style.display = 'none';
+    });
+    qtyModal.addEventListener('click', e => {
+      if (e.target === qtyModal) qtyModal.style.display = 'none';
+    });
+
+    document.getElementById('qty-add-to-cart').addEventListener('click', () => {
+      if (!currentProduct) return;
+      const qty = parseInt(qtyValueEl.textContent, 10);
+      addToCart(currentProduct, qty);
+      updateCartBadges();
+      buildMiniCart();
+      showToast(`${currentProduct.name} added!`);
+      qtyModal.style.display = 'none';
+      // Re-render so cart view appears if this was the first item
+      renderOrderPage();
+    });
+
+    /* ── Init ─────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartBadges();
+      buildMiniCart();
+      renderOrderPage();
+    });
+  </script>
+
+</body>
+</html>
